@@ -4,6 +4,12 @@ A polished, **bilingual (English + हिंदी)**, end-to-end functional pro
 
 > ⚠️ This is an **estimation prototype**, not a certified environmental audit. Factors marked *illustrative* must be verified against authoritative regional sources before real use. See `src/lib/factors.ts`.
 
+## Live demo
+
+- **Deployed app:** https://ecotrack-smoky.vercel.app
+- **GitHub repository:** https://github.com/LeaderAssemble/Ecotrack
+- Open the app and choose **Try demo account** to explore the sample dashboard.
+
 ---
 
 ## 1. Feature checklist
