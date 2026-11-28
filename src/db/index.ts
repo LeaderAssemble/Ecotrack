@@ -25,6 +25,7 @@ async function createDatabase() {
       isBuilding
         ? undefined
         : process.env.PGLITE_DATA_DIR ??
+          (process.env.VERCEL ? "/tmp/ecotrack/database" : undefined) ??
           join(
             process.env.LOCALAPPDATA ?? join(homedir(), ".local", "share"),
             "ecotrack",
