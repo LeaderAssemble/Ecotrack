@@ -22,6 +22,7 @@ export const en: Dict = {
     sampleData: "Sample data",
     estimated: "Estimated",
     error: "Something went wrong. Please try again.",
+    retry: "Try again",
   },
   nav: {
     dashboard: "Dashboard",

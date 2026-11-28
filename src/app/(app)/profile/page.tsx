@@ -29,6 +29,7 @@ export default function ProfilePage() {
   const [confirmDel, setConfirmDel] = useState(false);
   const [delText, setDelText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   const name = nameOverride ?? user?.fullName ?? "";
   const goal = goalOverride ?? String(user?.monthlyReductionGoalKg ?? 120);
@@ -37,20 +38,27 @@ export default function ProfilePage() {
 
   const save = async () => {
     setBusy(true);
-    const r = await fetch("/api/profile", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fullName: name,
-        preferredLanguage: lang,
-        monthlyReductionGoalKg: Number(goal),
-      }),
-    });
-    setBusy(false);
-    if (r.ok) {
+    setSaveError(false);
+    try {
+      const r = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: name,
+          preferredLanguage: lang,
+          monthlyReductionGoalKg: Number(goal),
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!r.ok) throw new Error(`Failed to save profile: HTTP ${r.status}`);
       setSaved(true);
       refresh();
       setTimeout(() => setSaved(false), 2500);
+    } catch (error) {
+      console.error("Failed to save profile", error);
+      setSaveError(true);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -141,6 +149,11 @@ export default function ProfilePage() {
             {t("nav.logout")}
           </button>
         </div>
+        {saveError && (
+          <p className="mt-3 text-[12.5px] font-semibold text-danger" role="alert">
+            {t("common.error")}
+          </p>
+        )}
       </div>
 
       {user.isDemo && (

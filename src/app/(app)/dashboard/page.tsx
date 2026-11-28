@@ -63,7 +63,7 @@ interface RecentRow {
 export default function DashboardPage() {
   const { t, lang } = useI18n();
   const { user } = useUser();
-  const { stats, loading } = useStats("month");
+  const { stats, loading, reload } = useStats("month");
   const [recent, setRecent] = useState<RecentRow[]>([]);
   const [allActs, setAllActs] = useState<{ date: string; category: string; activityType: string; quantity: number; emissionsKg: number }[]>([]);
   const [copied, setCopied] = useState(false);
@@ -118,7 +118,16 @@ export default function DashboardPage() {
       </div>
     );
   }
-  if (!stats) return null;
+  if (!stats) {
+    return (
+      <div className="card rise mx-auto mt-8 max-w-lg p-6 text-center" role="alert">
+        <p className="text-[13px] font-medium text-muted">{t("common.error")}</p>
+        <button type="button" onClick={() => void reload()} className="btn-primary mt-4">
+          {t("common.retry")}
+        </button>
+      </div>
+    );
+  }
 
   const deltaPct =
     stats.prevTotal > 0

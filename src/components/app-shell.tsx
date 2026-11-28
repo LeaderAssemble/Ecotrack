@@ -24,7 +24,7 @@ import { Logo, Spinner } from "@/components/ui";
 import ThemeToggle from "@/components/theme-toggle";
 import QuickActionMenu from "@/components/quick-action-menu";
 import { useI18n } from "@/i18n";
-import { useUser } from "@/lib/use-user";
+import { UserProvider, useUser } from "@/lib/use-user";
 
 const NAV = [
   { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
@@ -59,6 +59,14 @@ function LangSwitch() {
 }
 
 export default function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <UserProvider>
+      <AppShellContent>{children}</AppShellContent>
+    </UserProvider>
+  );
+}
+
+function AppShellContent({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { user, loading } = useUser();
   const pathname = usePathname();

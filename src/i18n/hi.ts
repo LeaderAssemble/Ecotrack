@@ -20,6 +20,7 @@ export const hi: Dict = {
     sampleData: "नमूना डेटा",
     estimated: "अनुमानित",
     error: "कुछ गड़बड़ हुई। कृपया पुनः प्रयास करें।",
+    retry: "पुनः प्रयास करें",
   },
   nav: {
     dashboard: "डैशबोर्ड",
