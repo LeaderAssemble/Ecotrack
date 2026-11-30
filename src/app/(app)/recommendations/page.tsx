@@ -100,12 +100,12 @@ export default function RecommendationsPage() {
               className={`card rise p-6 transition-opacity ${isDone ? "opacity-75" : ""}`}
               style={{ animationDelay: `${i * 0.05}s` }}
             >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3.5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <div className="flex min-w-0 items-start gap-3.5">
                   <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${isDone ? "bg-leaf-soft text-forest" : "bg-mist text-forest"}`}>
                     <I className="h-5 w-5" strokeWidth={2} />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className={`text-[15.5px] font-extrabold ${isDone ? "line-through" : ""}`}>
                         {t(`recs.items.${r.key}.title`)}
@@ -136,7 +136,7 @@ export default function RecommendationsPage() {
                   type="button"
                   onClick={() => markDone(r.key)}
                   disabled={isDone}
-                  className={`shrink-0 rounded-xl px-4 py-2.5 text-[12px] font-bold transition-all active:scale-95 ${
+                  className={`shrink-0 self-end rounded-xl px-4 py-2.5 text-[12px] font-bold transition-all active:scale-95 sm:self-auto ${
                     isDone
                       ? "bg-leaf-soft text-forest"
                       : "bg-forest text-white hover:bg-forest-dark"

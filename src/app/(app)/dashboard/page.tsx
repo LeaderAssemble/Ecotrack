@@ -319,7 +319,9 @@ export default function DashboardPage() {
             <Link
               key={a.href}
               href={a.href}
-              className="card group flex items-center gap-3 p-4 transition-all hover:-translate-y-0.5 hover:border-leaf hover:shadow-md"
+              className={`card group flex items-center gap-3 p-4 transition-all hover:-translate-y-0.5 hover:border-leaf hover:shadow-md ${
+                a.href === "/recommendations" ? "col-span-2 sm:col-span-1" : ""
+              }`}
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-leaf-soft text-forest transition-colors group-hover:bg-forest group-hover:text-white">
                 <a.icon className="h-5 w-5" strokeWidth={2} />

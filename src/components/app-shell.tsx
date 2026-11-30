@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -14,11 +14,13 @@ import {
   Users,
   Lightbulb,
   LogOut,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   PlusCircle,
   Target,
   UserRound,
+  X,
 } from "lucide-react";
 import { Logo, Spinner } from "@/components/ui";
 import ThemeToggle from "@/components/theme-toggle";
@@ -40,8 +42,9 @@ const NAV = [
 ];
 
 const MOBILE_NAV = NAV.filter((n) =>
-  ["dashboard", "addActivity", "history", "analytics", "goals"].includes(n.key)
+  ["dashboard", "addActivity", "history", "analytics"].includes(n.key)
 );
+const MORE_NAV = NAV.filter((n) => !MOBILE_NAV.some((mobile) => mobile.key === n.key));
 
 function LangSwitch() {
   const { lang, setLang } = useI18n();
@@ -72,6 +75,9 @@ function AppShellContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const mobileMoreButtonRef = useRef<HTMLButtonElement>(null);
+  const firstMoreLinkRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -89,6 +95,22 @@ function AppShellContent({ children }: { children: ReactNode }) {
       return () => clearTimeout(tmr);
     }
   }, [loading, user, router]);
+
+  useEffect(() => {
+    if (!mobileMoreOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMoreOpen(false);
+        mobileMoreButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMoreOpen]);
+
+  useEffect(() => {
+    if (mobileMoreOpen) firstMoreLinkRef.current?.focus();
+  }, [mobileMoreOpen]);
 
   const logout = async () => {
     try {
@@ -169,6 +191,8 @@ function AppShellContent({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
+            aria-expanded={!collapsed}
             className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[12px] font-semibold text-muted/70 transition-colors hover:bg-mist"
           >
             {collapsed ? (
@@ -176,7 +200,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
             ) : (
               <>
                 <PanelLeftClose className="h-[18px] w-[18px]" />
-                <span>Collapse</span>
+                <span>{t("nav.collapse")}</span>
               </>
             )}
           </button>
@@ -194,8 +218,12 @@ function AppShellContent({ children }: { children: ReactNode }) {
           <div className="hidden md:block" />
           <div className="flex items-center gap-2.5">
             {user.isDemo === true && (
-              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-700">
-                {t("demoSeed.banner")}
+              <span
+                title={t("demoSeed.banner")}
+                className="hidden min-[380px]:inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-700"
+              >
+                <span className="md:hidden">DEMO</span>
+                <span className="hidden md:inline">{t("demoSeed.banner")}</span>
               </span>
             )}
             <ThemeToggle />
@@ -227,6 +255,55 @@ function AppShellContent({ children }: { children: ReactNode }) {
         <QuickActionMenu />
 
         {/* ------------------- mobile bottom nav ------------------- */}
+        <div
+          id="mobile-more-menu"
+          hidden={!mobileMoreOpen}
+          aria-labelledby="mobile-more-title"
+          className="fixed bottom-[84px] left-1/2 z-[60] max-h-[min(70dvh,28rem)] w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-y-auto rounded-2xl border border-line bg-surface p-3 shadow-2xl md:hidden"
+        >
+          <div className="flex items-center justify-between px-1">
+            <h2 id="mobile-more-title" className="text-[13px] font-extrabold text-inkxl">
+              {t("nav.more")}
+            </h2>
+            <button
+              type="button"
+              aria-label={t("nav.closeMenu")}
+              onClick={() => {
+                setMobileMoreOpen(false);
+                mobileMoreButtonRef.current?.focus();
+              }}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-mist"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {MORE_NAV.map(({ href, key, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                ref={href === MORE_NAV[0]?.href ? firstMoreLinkRef : undefined}
+                onClick={() => setMobileMoreOpen(false)}
+                className={`flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-[12px] font-semibold ${
+                  isActive(href)
+                    ? "bg-leaf-soft text-forest"
+                    : "bg-mist text-inkxl hover:bg-leaf-soft"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {key === "community" ? t("nav2.community") : t(`nav.${key}`)}
+              </Link>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-[12px] font-semibold text-danger hover:bg-red-50"
+          >
+            <LogOut className="h-4 w-4" />
+            {t("nav.logout")}
+          </button>
+        </div>
         <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur md:hidden">
           <div className="grid grid-cols-5 px-2 py-1.5">
             {MOBILE_NAV.map(({ href, key, icon: Icon }) => {
@@ -235,6 +312,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
                 <Link
                   key={href}
                   href={href}
+                  onClick={() => setMobileMoreOpen(false)}
                   className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 ${
                     active ? "text-forest" : "text-muted/60"
                   }`}
@@ -250,6 +328,30 @@ function AppShellContent({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
+            <button
+              type="button"
+              ref={mobileMoreButtonRef}
+              onClick={() => setMobileMoreOpen((open) => !open)}
+              aria-expanded={mobileMoreOpen}
+              aria-controls="mobile-more-menu"
+              aria-label={t("nav.more")}
+              className={`flex flex-col items-center gap-0.5 rounded-xl py-1.5 ${
+                mobileMoreOpen || MORE_NAV.some((item) => isActive(item.href))
+                  ? "text-forest"
+                  : "text-muted/60"
+              }`}
+            >
+              <span
+                className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
+                  mobileMoreOpen || MORE_NAV.some((item) => isActive(item.href))
+                    ? "bg-leaf-soft"
+                    : ""
+                }`}
+              >
+                <MoreHorizontal className="h-[19px] w-[19px]" strokeWidth={2} />
+              </span>
+              <span className="text-[9.5px] font-bold">{t("nav.more")}</span>
+            </button>
           </div>
         </nav>
       </div>

@@ -35,6 +35,10 @@ export const hi: Dict = {
     profile: "प्रोफ़ाइल",
     about: "परिचय व पद्धति",
     logout: "लॉग आउट",
+    more: "और",
+    closeMenu: "मेन्यू बंद करें",
+    collapse: "साइडबार समेटें",
+    expand: "साइडबार खोलें",
   },
   auth: {
     welcomeTitle: "अपने दिन के पीछे का कार्बन ट्रैक करें",

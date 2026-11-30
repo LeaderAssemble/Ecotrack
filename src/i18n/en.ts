@@ -37,6 +37,10 @@ export const en: Dict = {
     profile: "Profile",
     about: "About & Methodology",
     logout: "Log out",
+    more: "More",
+    closeMenu: "Close menu",
+    collapse: "Collapse",
+    expand: "Expand sidebar",
   },
   auth: {
     welcomeTitle: "Track the carbon behind your day",

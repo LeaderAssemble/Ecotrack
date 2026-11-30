@@ -38,7 +38,7 @@ export default function QuickActionMenu() {
   ];
 
   return (
-    <div className="fixed bottom-[88px] right-4 z-40 flex flex-col items-end gap-2 md:bottom-7 md:right-7">
+    <div className="fixed bottom-[88px] right-5 z-40 flex flex-col items-end gap-2 md:bottom-7 md:right-7">
       <AnimatePresence>
         {open && (
           <motion.div
