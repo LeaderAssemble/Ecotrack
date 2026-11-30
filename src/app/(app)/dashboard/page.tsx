@@ -37,7 +37,7 @@ import {
 } from "@/lib/equivalents";
 import { CategoryDoughnut, TrendArea, WeeklyBars } from "@/components/charts";
 import ImpactExplorer from "@/components/impact-explorer";
-import { EmptyState, ProgressBar, Spinner, StatCard } from "@/components/ui";
+import { ProgressBar, Spinner, StatCard } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { CATEGORY_COLORS } from "@/lib/factors";
 import { buildAchievements } from "@/lib/recommendations";
@@ -116,17 +116,77 @@ export default function DashboardPage() {
   };
 
   if (stats && !hasData) {
+    const starterSteps = [
+      {
+        href: "/activities/new",
+        icon: PlusCircle,
+        title: t("dash.firstActivity"),
+        body: t("dash.firstActivityBody"),
+        action: t("nav.addActivity"),
+      },
+      {
+        href: "/calculator",
+        icon: Calculator,
+        title: t("dash.tryCalculator"),
+        body: t("dash.tryCalculatorBody"),
+        action: t("nav.calculator"),
+      },
+      {
+        href: "/goals",
+        icon: Target,
+        title: t("dash.setGoal"),
+        body: t("dash.setGoalBody"),
+        action: t("goals.setTarget"),
+      },
+    ];
+
     return (
       <div className="rise">
         <Greeting t={t} name={firstName} />
-        <div className="mt-6">
-          <EmptyState
-            title={t("dash.addFirst")}
-            body={t("recs.empty")}
-            ctaLabel={t("nav.addActivity")}
-            onCta={() => (window.location.href = "/activities/new")}
-          />
-        </div>
+        <section
+          aria-labelledby="getting-started-title"
+          className="card mt-6 p-5 sm:p-6"
+        >
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-leaf-soft text-forest">
+              <Sparkles className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 id="getting-started-title" className="text-[16px] font-extrabold">
+                {t("dash.gettingStartedTitle")}
+              </h2>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
+                {t("dash.gettingStartedSub")}
+              </p>
+            </div>
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            {starterSteps.map(({ href, icon: Icon, title, body, action }, index) => (
+              <Link
+                key={href}
+                href={href}
+                className="group flex items-start gap-3 rounded-2xl border border-line bg-mist p-3 transition-colors hover:border-leaf hover:bg-leaf-soft sm:min-h-40 sm:flex-col sm:p-4"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-forest">
+                  <Icon className="h-4.5 w-4.5" />
+                </span>
+                <div className="min-w-0 flex-1 sm:flex sm:flex-1 sm:flex-col">
+                  <div className="flex items-baseline gap-2">
+                    <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wider text-muted">
+                      0{index + 1}
+                    </span>
+                    <h3 className="text-[13px] font-extrabold">{title}</h3>
+                  </div>
+                  <p className="mt-1 text-[12px] leading-relaxed text-muted">{body}</p>
+                  <span className="mt-2 flex items-center justify-between text-[11.5px] font-bold text-forest sm:mt-auto sm:pt-3">
+                    {action}
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     );
   }
