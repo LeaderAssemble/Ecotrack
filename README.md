@@ -116,6 +116,10 @@ dedicated Gmail account:
    one-hour link. After setting a new password, sign in with that same email and
    the new password.
 
+Reset requests are limited to one email per account per minute. Repeated
+requests receive the same generic response to avoid exposing whether an
+account exists.
+
 Never put the App Password in source control or share it in chat. The SMTP
 credentials belong only to EcoTrack's sender account; they are not user
 credentials. Reset links are sent to each user's registered email address,

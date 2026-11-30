@@ -62,7 +62,7 @@ export const en: Dict = {
     sendReset: "Send reset link",
     sendingReset: "Sending reset link…",
     resetSent:
-      "If this email is registered, a reset link has been sent. Check your inbox and spam folder. The link expires in 60 minutes.",
+      "If this email is registered, a reset link has been sent. Check your inbox and spam folder. The link expires in 60 minutes. If you just requested a link, wait one minute before trying again.",
     resetPreview: "Local development reset link:",
     openResetLink: "Open password reset",
     newPassword: "New password",

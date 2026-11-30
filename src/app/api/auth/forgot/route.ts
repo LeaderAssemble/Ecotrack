@@ -1,5 +1,5 @@
 import { randomBytes, createHash } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { passwordResetTokens, users } from "@/db/schema";
@@ -7,6 +7,9 @@ import {
   assertPasswordResetEmailConfigured,
   sendPasswordResetEmail,
 } from "@/lib/password-reset-email";
+import {
+  isPasswordResetCooldownActive,
+} from "@/lib/password-reset-rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOKEN_TTL_MS = 60 * 60 * 1000;
@@ -46,14 +49,38 @@ export async function POST(request: NextRequest) {
   const token = randomBytes(32).toString("hex");
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const now = new Date();
-  await db
-    .delete(passwordResetTokens)
-    .where(eq(passwordResetTokens.userId, user.id));
-  await db.insert(passwordResetTokens).values({
-    userId: user.id,
-    tokenHash,
-    expiresAt: new Date(now.getTime() + TOKEN_TTL_MS),
+  const canSend = await db.transaction(async (tx) => {
+    const [lockedUser] = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.id, user.id))
+      .for("update");
+    if (!lockedUser) return false;
+
+    const [latestRequest] = await tx
+      .select({ createdAt: passwordResetTokens.createdAt })
+      .from(passwordResetTokens)
+      .where(eq(passwordResetTokens.userId, user.id))
+      .orderBy(desc(passwordResetTokens.createdAt))
+      .limit(1);
+    if (
+      latestRequest &&
+      isPasswordResetCooldownActive(latestRequest.createdAt, now)
+    ) {
+      return false;
+    }
+
+    await tx
+      .delete(passwordResetTokens)
+      .where(eq(passwordResetTokens.userId, user.id));
+    await tx.insert(passwordResetTokens).values({
+      userId: user.id,
+      tokenHash,
+      expiresAt: new Date(now.getTime() + TOKEN_TTL_MS),
+    });
+    return true;
   });
+  if (!canSend) return NextResponse.json({ ok: true });
 
   const baseUrl = process.env.APP_BASE_URL ?? request.nextUrl.origin;
   const resetUrl = new URL("/reset-password", baseUrl);
