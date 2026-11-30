@@ -61,6 +61,74 @@ Production: configure `DB_PROVIDER=postgres` and `DATABASE_URL`, then run:
 npm run build && npm start
 ```
 
+### Vercel deployment
+
+PGlite is local-development only. Vercel serverless instances do not share its
+filesystem, so it cannot reliably persist accounts or sessions. The app rejects
+PGlite at runtime on Vercel and `/api/health` reports
+`persistent_database_required` until a persistent database is configured.
+Connect a PostgreSQL provider, set `DB_PROVIDER=postgres`, and configure
+`DATABASE_URL` (or the provider's `POSTGRES_URL` / `POSTGRES_URL_NON_POOLING`)
+in Vercel project settings. Remove `PGLITE_DATA_DIR`:
+
+```env
+DB_PROVIDER=postgres
+DATABASE_URL=<persistent PostgreSQL connection string>
+```
+
+Before deploying, pull the production environment locally and apply the checked-in
+schema migrations:
+
+```bash
+vercel env pull .env.production.local --environment=production
+npx drizzle-kit migrate
+```
+
+Keep `.env.production.local` private and out of source control. After deployment,
+verify `https://your-domain/api/health`, then sign in and confirm the dashboard
+loads.
+
+### Password recovery email
+
+Password reset links are sent to the email address on the user's EcoTrack
+account. Production currently needs a configured sender; without one, the
+forgot-password form reports that email delivery is unavailable. To send from a
+dedicated Gmail account:
+
+1. Enable 2-Step Verification on that Gmail account and create a Google
+   **App Password**. Use the App Password, never the regular Gmail password.
+2. In Vercel project **Settings → Environment Variables**, add these for
+   **Production**:
+
+   ```env
+   EMAIL_PROVIDER=smtp
+   APP_BASE_URL=https://ecotrack-smoky.vercel.app
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_SECURE=false
+   SMTP_USER=<sender Gmail address>
+   SMTP_PASS=<16-character Gmail App Password>
+   SMTP_FROM=EcoTrack <sender Gmail address>
+   ```
+
+3. Redeploy after saving the variables. Request a reset for the same email
+   address used to sign in, check its inbox and spam folder, and follow the
+   one-hour link. After setting a new password, sign in with that same email and
+   the new password.
+
+Never put the App Password in source control or share it in chat. The SMTP
+credentials belong only to EcoTrack's sender account; they are not user
+credentials. Reset links are sent to each user's registered email address,
+regardless of provider, and users never need to connect their Gmail account.
+
+### EcoSaathi chatbot
+
+The bilingual chatbot is available throughout the app and answers locally by
+default. To enable OpenAI or Anthropic responses, configure `OPENAI_API_KEY` or
+`ANTHROPIC_API_KEY` as a server-only Vercel environment variable. When enabled,
+recent chat messages and the signed-in user's current totals are sent to that
+provider; the widget discloses this. Never use a `NEXT_PUBLIC_` key.
+
 Tests: `npx vitest run`.
 
 ## 4. Data & auth layer (PostgreSQL-compatible, Firebase-ready)

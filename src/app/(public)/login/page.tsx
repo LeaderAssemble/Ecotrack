@@ -22,18 +22,27 @@ export default function LoginPage() {
       return setErr(t("auth.errEmail"));
     if (password.length < 6) return setErr(t("auth.errPassword"));
     setBusy(true);
-    const r = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    const d = await r.json();
+    let r: Response;
+    let d: { error?: string; user?: { preferredLanguage?: string } };
+    try {
+      r = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      d = await r.json();
+    } catch {
+      setErr(t("common.error"));
+      setBusy(false);
+      return;
+    }
     if (!r.ok) {
       setErr(t(`auth.${d.error ?? "errCreds"}`));
       setBusy(false);
       return;
     }
     if (d.user?.preferredLanguage) setLang(d.user.preferredLanguage as "en" | "hi");
+    router.refresh();
     router.replace("/dashboard");
   };
 

@@ -115,6 +115,7 @@ html.dark .inp::placeholder {
   font-weight: 600;
   font-size: 0.875rem;
   padding: 0.75rem 1.25rem;
+  cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
 .btn-primary:hover {
@@ -125,6 +126,7 @@ html.dark .inp::placeholder {
 }
 .btn-primary:disabled {
   opacity: 0.6;
+  cursor: not-allowed;
   pointer-events: none;
 }
 /* dark: vivid green button reads better with deep-ink text */

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/i18n";
 import { ThemeProvider } from "@/lib/theme";
+import AiChat from "@/components/ai-chat";
 import "./globals.css";
 
 /** Applies the saved theme before first paint — prevents light/dark flash. */
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="bg-mist text-inkxl antialiased">
         <ThemeProvider>
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            {children}
+            <AiChat />
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

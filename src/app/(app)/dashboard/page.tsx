@@ -63,20 +63,32 @@ interface RecentRow {
 export default function DashboardPage() {
   const { t, lang } = useI18n();
   const { user } = useUser();
-  const { stats, loading, reload } = useStats("month");
+  const { stats, loading, unauthorized, reload } = useStats("month");
   const [recent, setRecent] = useState<RecentRow[]>([]);
   const [allActs, setAllActs] = useState<{ date: string; category: string; activityType: string; quantity: number; emissionsKg: number }[]>([]);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    fetch("/api/activities?limit=5")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setRecent(d?.activities ?? []))
-      .catch(() => {});
-    fetch("/api/activities?limit=50&page=1")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setAllActs(d?.activities ?? []))
-      .catch(() => {});
+    const loadActivities = async (url: string, apply: (activities: RecentRow[]) => void) => {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          apply(data.activities ?? []);
+          return;
+        } catch {
+          if (attempt === 0) await new Promise((resolve) => window.setTimeout(resolve, 600));
+        }
+      }
+    };
+
+    void loadActivities("/api/activities?limit=5", (activities) =>
+      setRecent(activities)
+    );
+    void loadActivities("/api/activities?limit=50&page=1", (activities) =>
+      setAllActs(activities)
+    );
   }, []);
 
   if (loading || !user) return <Spinner label={t("common.loading")} />;
@@ -121,9 +133,18 @@ export default function DashboardPage() {
   if (!stats) {
     return (
       <div className="card rise mx-auto mt-8 max-w-lg p-6 text-center" role="alert">
-        <p className="text-[13px] font-medium text-muted">{t("common.error")}</p>
-        <button type="button" onClick={() => void reload()} className="btn-primary mt-4">
-          {t("common.retry")}
+        <p className="text-[13px] font-medium text-muted">
+          {t(unauthorized ? "common.sessionExpired" : "common.error")}
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            if (unauthorized) window.location.assign("/login");
+            else void reload();
+          }}
+          className="btn-primary mt-4"
+        >
+          {t(unauthorized ? "common.signInAgain" : "common.retry")}
         </button>
       </div>
     );

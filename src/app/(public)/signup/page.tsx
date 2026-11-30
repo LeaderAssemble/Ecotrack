@@ -31,23 +31,32 @@ export default function SignupPage() {
     if (form.password.length < 6) return setErr(t("auth.errPassword"));
     if (form.password !== form.confirm) return setErr(t("auth.errConfirm"));
     setBusy(true);
-    const r = await fetch("/api/auth/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fullName: form.fullName,
-        email: form.email,
-        password: form.password,
-        preferredLanguage: form.language,
-      }),
-    });
-    const d = await r.json();
+    let r: Response;
+    let d: { error?: string };
+    try {
+      r = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: form.fullName,
+          email: form.email.trim(),
+          password: form.password,
+          preferredLanguage: form.language,
+        }),
+      });
+      d = await r.json();
+    } catch {
+      setErr(t("common.error"));
+      setBusy(false);
+      return;
+    }
     if (!r.ok) {
       setErr(t(`auth.${d.error ?? "errCreds"}`));
       setBusy(false);
       return;
     }
     setLang(form.language as "en" | "hi");
+    router.refresh();
     router.replace("/dashboard");
   };
 

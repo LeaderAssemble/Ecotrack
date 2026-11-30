@@ -23,6 +23,8 @@ export const en: Dict = {
     estimated: "Estimated",
     error: "Something went wrong. Please try again.",
     retry: "Try again",
+    sessionExpired: "Your session is no longer available. Please log in again.",
+    signInAgain: "Log in again",
   },
   nav: {
     dashboard: "Dashboard",
@@ -56,18 +58,27 @@ export const en: Dict = {
     welcomeBack: "Welcome back",
     forgotTitle: "Reset your password",
     forgotSub:
-      "Enter your account email. If the account exists, we will send reset instructions.",
+      "Enter the same email address you use to sign in. If the account exists, we will email a secure reset link.",
     sendReset: "Send reset link",
+    sendingReset: "Sending reset link…",
     resetSent:
-      "If this email is registered, reset instructions have been sent.",
+      "If this email is registered, a reset link has been sent. Check your inbox and spam folder. The link expires in 60 minutes.",
     resetPreview: "Local development reset link:",
     openResetLink: "Open password reset",
     newPassword: "New password",
     confirmNewPassword: "Confirm new password",
     completeReset: "Set new password",
-    resetSuccess: "Your password has been updated. You can now log in.",
+    resetSuccess:
+      "Your password has been updated. Sign in with the same email address and your new password.",
     resetInvalid: "This reset link is invalid or has expired. Request a new one.",
+    resetUnavailable:
+      "Password reset email is not available right now. Please contact the app administrator or try again later.",
     resetPasswordLength: "New password must be at least 8 characters",
+    passwordLengthMet: "Password meets the minimum length.",
+    passwordsMatch: "Passwords match.",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    requestResetLink: "Request a new reset link",
     backToLogin: "Back to login",
     errName: "Please enter your full name",
     errEmail: "Enter a valid email address",
@@ -405,5 +416,40 @@ export const en: Dict = {
     explorer: "Interactive explorer",
     tap: "Tap a category",
     share: "{pct}% of your selected-period footprint",
+  },
+  chat: {
+    open: "Open EcoSaathi chat",
+    close: "Close EcoSaathi chat",
+    title: "EcoSaathi",
+    subtitle: "Your carbon assistant",
+    clear: "Clear conversation",
+    greeting:
+      "Hi! Ask me about your footprint, ways to reduce it, or how EcoTrack works.",
+    placeholder: "Ask about your footprint…",
+    send: "Send message",
+    startListening: "Ask by voice",
+    stopListening: "Stop listening",
+    listenReply: "Listen to this reply",
+    speechEnabled: "Voice replies are on",
+    speechDisabled: "Voice replies are off",
+    listening: "Listening. Speak now.",
+    voiceStopped: "Microphone stopped. Review your words before sending.",
+    voiceHint:
+      "Tap the microphone to ask by voice. Replies are spoken aloud; use the speaker button to turn this off.",
+    voiceUnsupported:
+      "Voice input and spoken replies are not supported in this browser. You can type your question.",
+    micUnsupported:
+      "Voice input is not supported in this browser. You can type your question.",
+    speakerUnsupported:
+      "Spoken replies are not supported in this browser.",
+    micPermission:
+      "Microphone permission was denied. Allow microphone access in your browser settings, then try again.",
+    noSpeech: "No speech detected. Tap the microphone and try again.",
+    voiceError: "Couldn't recognize speech. Try again or type your question.",
+    speaking: "Speaking the reply…",
+    speechFinished: "Reply finished. Tap the speaker below to hear it again.",
+    speechError: "Couldn't play the spoken reply. Tap the speaker to try again.",
+    disclaimer:
+      "Your browser transcribes voice input; review it before sending. Estimates only. If an AI provider is configured, recent messages and your totals may be sent to it.",
   },
 };

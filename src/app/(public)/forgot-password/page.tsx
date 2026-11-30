@@ -24,10 +24,17 @@ export default function ForgotPasswordPage() {
       const response = await fetch("/api/auth/forgot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: email.trim() }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? "reset_unavailable");
+      const data: { error?: unknown; resetUrl?: unknown } = await response.json();
+      if (!response.ok) {
+        setErr(
+          data.error === "reset_unavailable"
+            ? t("auth.resetUnavailable")
+            : t("common.error")
+        );
+        return;
+      }
       setResetUrl(typeof data.resetUrl === "string" ? data.resetUrl : "");
       setSent(true);
     } catch {
@@ -76,20 +83,39 @@ export default function ForgotPasswordPage() {
               <input
                 id="email"
                 type="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                maxLength={254}
+                aria-invalid={Boolean(err)}
+                aria-describedby={err ? "forgot-password-error" : undefined}
                 className="inp"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setErr("");
+                }}
                 placeholder="you@example.com"
               />
             </div>
             {err && (
-              <p className="rounded-xl bg-red-50 px-4 py-3 text-[12.5px] font-semibold text-danger">
+              <p
+                id="forgot-password-error"
+                role="alert"
+                className="rounded-xl bg-red-50 px-4 py-3 text-[12.5px] font-semibold text-danger"
+              >
                 {err}
               </p>
             )}
-            <button type="submit" disabled={busy} className="btn-primary w-full py-3.5">
+            <button
+              type="submit"
+              disabled={busy}
+              aria-busy={busy}
+              className="btn-primary w-full py-3.5"
+            >
               <Send className="h-4 w-4" />
-              {busy ? t("common.loading") : t("auth.sendReset")}
+              {busy ? t("auth.sendingReset") : t("auth.sendReset")}
             </button>
           </form>
         )}

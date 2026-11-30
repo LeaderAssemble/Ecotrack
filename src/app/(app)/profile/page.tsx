@@ -63,14 +63,19 @@ export default function ProfilePage() {
   };
 
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.replace("/");
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/login");
+      router.refresh();
+    }
   };
 
   const deleteAll = async () => {
     if (delText !== "DELETE") return;
     await fetch("/api/profile", { method: "DELETE" });
-    router.replace("/");
+    router.replace("/login");
+    router.refresh();
   };
 
   return (

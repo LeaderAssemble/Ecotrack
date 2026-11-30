@@ -80,10 +80,10 @@ function AppShellContent({ children }: { children: ReactNode }) {
         try {
           const r = await fetch("/api/auth/me");
           const d = await r.json();
-          if (!d?.user) router.replace("/");
+          if (!d?.user) router.replace("/login");
           else window.location.reload();
         } catch {
-          router.replace("/");
+          router.replace("/login");
         }
       }, 600);
       return () => clearTimeout(tmr);
@@ -91,8 +91,12 @@ function AppShellContent({ children }: { children: ReactNode }) {
   }, [loading, user, router]);
 
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.replace("/");
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/login");
+      router.refresh();
+    }
   };
 
   if (loading) return <Spinner label={t("common.loading")} />;

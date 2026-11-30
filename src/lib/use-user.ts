@@ -119,36 +119,59 @@ export interface StatsPayload {
   monthlyTarget: number;
 }
 
+class StatsRequestError extends Error {
+  constructor(readonly status: number) {
+    super(`Failed to load stats: HTTP ${status}`);
+  }
+}
+
 export function useStats(period: string) {
   const [stats, setStats] = useState<StatsPayload | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [unauthorized, setUnauthorized] = useState(false);
   const fetchStats = useCallback(async () => {
     const r = await fetch(`/api/stats?period=${period}`, {
       signal: AbortSignal.timeout(15_000),
     });
-    if (!r.ok) throw new Error(`Failed to load stats: HTTP ${r.status}`);
+    if (!r.ok) throw new StatsRequestError(r.status);
     return (await r.json()) as StatsPayload;
   }, [period]);
+  const fetchStatsWithRetry = useCallback(async () => {
+    try {
+      return await fetchStats();
+    } catch (firstError) {
+      if (firstError instanceof StatsRequestError && firstError.status < 500) {
+        throw firstError;
+      }
+      await new Promise((resolve) => window.setTimeout(resolve, 600));
+      try {
+        return await fetchStats();
+      } catch (secondError) {
+        throw secondError ?? firstError;
+      }
+    }
+  }, [fetchStats]);
   const load = useCallback(async () => {
     setLoading(true);
-    setError(false);
+    setUnauthorized(false);
     try {
-      setStats(await fetchStats());
+      setStats(await fetchStatsWithRetry());
     } catch (error) {
       console.error("Failed to load carbon statistics", error);
       setStats(null);
-      setError(true);
+      setUnauthorized(
+        error instanceof StatsRequestError && error.status === 401
+      );
     } finally {
       setLoading(false);
     }
-  }, [fetchStats]);
+  }, [fetchStatsWithRetry]);
   useEffect(() => {
     let active = true;
     const timer = window.setTimeout(() => {
       setLoading(true);
-      setError(false);
-      fetchStats()
+      setUnauthorized(false);
+      fetchStatsWithRetry()
         .then((nextStats) => {
           if (active) setStats(nextStats);
         })
@@ -156,7 +179,9 @@ export function useStats(period: string) {
           if (active) {
             console.error("Failed to load carbon statistics", error);
             setStats(null);
-            setError(true);
+            setUnauthorized(
+              error instanceof StatsRequestError && error.status === 401
+            );
           }
         })
         .finally(() => {
@@ -167,8 +192,8 @@ export function useStats(period: string) {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [fetchStats]);
-  return { stats, loading, error, reload: load };
+  }, [fetchStatsWithRetry]);
+  return { stats, loading, unauthorized, reload: load };
 }
 
 export const fmtDate = (iso: string, lang: string) =>

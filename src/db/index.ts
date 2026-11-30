@@ -21,6 +21,11 @@ const globalForDb = globalThis as typeof globalThis & {
 async function createDatabase() {
   if (provider === "pglite") {
     const isBuilding = process.env.NEXT_PHASE === "phase-production-build";
+    if (process.env.VERCEL_ENV === "production" && !isBuilding) {
+      throw new Error(
+        "PGlite is not supported for Vercel production data. Configure DB_PROVIDER=postgres and a persistent PostgreSQL URL."
+      );
+    }
     const dataDirectory =
       isBuilding
         ? undefined
@@ -53,9 +58,14 @@ async function createDatabase() {
   }
 
   if (provider === "postgres") {
-    const databaseUrl = process.env.DATABASE_URL;
+    const databaseUrl =
+      process.env.DATABASE_URL ??
+      process.env.POSTGRES_URL_NON_POOLING ??
+      process.env.POSTGRES_URL;
     if (!databaseUrl) {
-      throw new Error("DATABASE_URL is required when DB_PROVIDER=postgres");
+      throw new Error(
+        "Set DATABASE_URL or POSTGRES_URL when DB_PROVIDER=postgres"
+      );
     }
 
     const pool =

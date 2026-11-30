@@ -3,7 +3,7 @@
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, KeyRound } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, KeyRound } from "lucide-react";
 import { Logo, Spinner } from "@/components/ui";
 import { useI18n } from "@/i18n";
 
@@ -15,12 +15,15 @@ function ResetPasswordForm() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const hasValidToken = /^[a-f0-9]{64}$/.test(token);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
 
-    if (!token) return setError(t("auth.resetInvalid"));
+    if (!hasValidToken) return setError(t("auth.resetInvalid"));
     if (password.length < 8) return setError(t("auth.resetPasswordLength"));
     if (password !== confirm) return setError(t("auth.errConfirm"));
 
@@ -74,6 +77,16 @@ function ResetPasswordForm() {
               {t("auth.login")}
             </Link>
           </div>
+        ) : !hasValidToken ? (
+          <div
+            role="alert"
+            className="mt-6 rounded-2xl bg-red-50 p-5 text-center text-[13px] font-semibold leading-relaxed text-danger"
+          >
+            <p>{t("auth.resetInvalid")}</p>
+            <Link href="/forgot-password" className="btn-primary mt-5 w-full py-3">
+              {t("auth.requestResetLink")}
+            </Link>
+          </div>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div>
@@ -83,16 +96,42 @@ function ResetPasswordForm() {
               >
                 {t("auth.newPassword")}
               </label>
-              <input
-                id="new-password"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-                className="inp"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
+              <div className="relative">
+                <input
+                  id="new-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                  aria-invalid={password.length > 0 && password.length < 8}
+                  aria-describedby="password-length-hint"
+                  className="inp pr-12"
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    setError("");
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={t(showPassword ? "auth.hidePassword" : "auth.showPassword")}
+                  className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-mist hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+              <p
+                id="password-length-hint"
+                aria-live="polite"
+                className={`mt-1.5 text-[12px] font-medium ${
+                  password.length >= 8 ? "text-forest" : "text-muted"
+                }`}
+              >
+                {password.length >= 8
+                  ? t("auth.passwordLengthMet")
+                  : t("auth.resetPasswordLength")}
+              </p>
             </div>
             <div>
               <label
@@ -101,23 +140,57 @@ function ResetPasswordForm() {
               >
                 {t("auth.confirmNewPassword")}
               </label>
-              <input
-                id="confirm-new-password"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-                className="inp"
-                value={confirm}
-                onChange={(event) => setConfirm(event.target.value)}
-              />
+              <div className="relative">
+                <input
+                  id="confirm-new-password"
+                  type={showConfirm ? "text" : "password"}
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                  aria-invalid={confirm.length > 0 && password !== confirm}
+                  aria-describedby={confirm ? "password-match-hint" : undefined}
+                  className="inp pr-12"
+                  value={confirm}
+                  onChange={(event) => {
+                    setConfirm(event.target.value);
+                    setError("");
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirm((visible) => !visible)}
+                  aria-label={t(showConfirm ? "auth.hidePassword" : "auth.showPassword")}
+                  className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-mist hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                >
+                  {showConfirm ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+              {confirm && (
+                <p
+                  id="password-match-hint"
+                  aria-live="polite"
+                  className={`mt-1.5 text-[12px] font-medium ${
+                    password === confirm ? "text-forest" : "text-danger"
+                  }`}
+                >
+                  {t(password === confirm ? "auth.passwordsMatch" : "auth.errConfirm")}
+                </p>
+              )}
             </div>
             {error && (
-              <p className="rounded-xl bg-red-50 px-4 py-3 text-[12.5px] font-semibold text-danger">
+              <p
+                role="alert"
+                className="rounded-xl bg-red-50 px-4 py-3 text-[12.5px] font-semibold text-danger"
+              >
                 {error}
               </p>
             )}
-            <button type="submit" disabled={busy} className="btn-primary w-full py-3.5">
+            <button
+              type="submit"
+              disabled={busy}
+              aria-busy={busy}
+              className="btn-primary w-full py-3.5"
+            >
               {busy ? t("common.loading") : t("auth.completeReset")}
             </button>
           </form>

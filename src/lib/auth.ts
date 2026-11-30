@@ -8,6 +8,10 @@ export const SESSION_COOKIE = "ecotrack_session";
 const SESSION_DAYS = 30;
 const IS_PROD = process.env.NODE_ENV === "production";
 
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 /** Salted scrypt hash — passwords are never stored in plain text. */
 export function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
@@ -25,9 +29,8 @@ export function verifyPassword(password: string, stored: string): boolean {
 
 /**
  * Set-Cookie header value for the session.
- * Production previews often run inside cross-site iframes, where browsers
- * block anything except Secure + SameSite=None + Partitioned (CHIPS).
- * Local http dev keeps classic Lax.
+ * Production previews can be embedded cross-site, so the session must be
+ * available as a partitioned third-party cookie.
  */
 function sessionSetCookie(token: string, expiresAt: Date): string {
   const base = `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Expires=${expiresAt.toUTCString()}; Max-Age=${SESSION_DAYS * 86400}`;
