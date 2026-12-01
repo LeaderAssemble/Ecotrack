@@ -1,0 +1,7 @@
+# Require review from repository maintainers for repository-wide changes.
+* @LeaderAssemble
+
+/.github/ @LeaderAssemble
+/src/ @LeaderAssemble
+/package.json @LeaderAssemble
+/package-lock.json @LeaderAssemble
